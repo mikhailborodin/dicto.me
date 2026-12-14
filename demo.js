@@ -10,126 +10,100 @@ const examples = {
   }
 };
 
-const playButton = document.querySelector('#play');
-const transcript = document.querySelector('#words');
-const statusText = document.querySelector('#announcement');
-const dialog = document.querySelector('dialog');
+const get = id => document.getElementById(id);
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-let mode = 'dictation';
-let playback;
+const player = get('play');
+const wave = get('wave');
+const bars = Array.from({length: 35}, (_, i) => {
+  const bar = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+  bar.setAttribute('x', 2 + i * 7);
+  bar.setAttribute('width', 4);
+  bar.setAttribute('rx', 2);
+  wave.append(bar);
+  return bar;
+});
 
-function bars(target, count, startX, baseline, spacing, width, color) {
-  return Array.from({ length: count }, (_, index) => {
-    const bar = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
-    bar.setAttribute('x', startX + index * spacing);
-    bar.setAttribute('width', width);
-    bar.setAttribute('rx', width / 2);
-    bar.setAttribute('fill', color);
-    target.append(bar);
-    return { bar, index, baseline };
+function drawWave(seconds = 0) {
+  bars.forEach((bar, i) => {
+    const intensity = Math.abs(Math.cos(i * .39 + seconds * 6) * Math.sin(i * .98 - seconds * 4));
+    const height = 6 + 42 * Math.sin(Math.PI * i / bars.length) * intensity;
+    bar.setAttribute('height', height);
+    bar.setAttribute('y', 24 - height / 2);
+    bar.setAttribute('fill', i / bars.length < seconds / examples[mode].duration ? '#ff591d' : '#191816');
   });
 }
 
-const panelBars = bars(document.querySelector('#wave'), 43, 1, 18, 5.7, 3, '#b5b0a6');
-const displayBars = bars(document.querySelector('#signal'), 24, 286, 498, 25, 10, '#ffe6bb');
+let mode = 'dictation';
+let playback;
 
-function drawWave(seconds = 0) {
-  for (const group of [panelBars, displayBars]) {
-    const size = group === panelBars ? 30 : 129;
-    for (const { bar, index, baseline } of group) {
-      const envelope = Math.sin(Math.PI * index / (group.length - 1));
-      const amplitude = Math.abs(Math.sin(index * .47 + seconds * 8) * Math.cos(index * .87 - seconds * 4));
-      const height = size * (.09 + envelope * amplitude);
-      bar.setAttribute('y', baseline - height / 2);
-      bar.setAttribute('height', height);
-    }
-  }
+function showText(seconds) {
+  const text = examples[mode].words.filter(([at]) => at <= seconds).map(([, word]) => word).join('');
+  if (get('words').textContent !== text) get('words').textContent = text;
+  get('summary').hidden = mode !== 'meeting' || seconds < examples.meeting.duration;
+  if (!reducedMotion.matches || !playback) drawWave(playback ? seconds : 0);
 }
 
-function fullText() {
-  return examples[mode].words.map(([, word]) => word).join('');
-}
-
-function setState(state) {
-  document.body.dataset.state = state;
-  const playing = state === 'playing';
-  const label = playing ? 'Остановить демо' : state === 'done' ? 'Повторить демо' : 'Посмотреть демо';
-  document.querySelector('#play-label').textContent = label;
-  document.querySelector('#play-icon').textContent = playing ? '■' : '▶';
-  playButton.setAttribute('aria-label', playing ? label : label + ' со звуком');
-}
-
-function stop(state = 'idle') {
+function stopDemo() {
   if (playback) {
     cancelAnimationFrame(playback.frame);
     playback.audio.pause();
     playback = null;
   }
-  transcript.textContent = fullText();
-  setState(state);
-  drawWave();
+  player.classList.remove('playing');
+  player.setAttribute('aria-label', mode === 'dictation' ? 'Послушать пример диктовки' : 'Послушать пример встречи');
+  get('duration').textContent = mode === 'dictation' ? '0:02' : '0:04';
+  showText(Infinity);
 }
 
-function start() {
-  stop();
+player.addEventListener('click', () => {
+  if (playback) return stopDemo();
+  document.dispatchEvent(new Event('demo-start'));
   trackDictoGoal('dicto_demo_started', { demo_mode: mode });
   const example = examples[mode];
-  const run = { audio: new Audio(example.file), frame: 0, silentStart: null };
+  const run = { audio: new Audio(example.file), frame: 0, start: performance.now() };
   playback = run;
-  transcript.textContent = '';
-  statusText.textContent = 'Дикто слушает пример.';
-  setState('playing');
-
-  // Keep the visual demo usable if the browser cannot play the local clip.
-  const silentFallback = () => {
-    if (playback === run && run.silentStart === null) {
-      run.silentStart = performance.now() - run.audio.currentTime * 1000;
-    }
-  };
-  run.audio.addEventListener('error', silentFallback, { once: true });
-  run.audio.play().catch(silentFallback);
-
+  player.classList.add('playing');
+  player.setAttribute('aria-label', 'Остановить демо');
+  get('announcement').textContent = 'Воспроизведение примера.';
+  // Keep the transcript usable if the browser cannot decode the clip.
+  run.audio.play().catch(() => {});
   function render(now) {
     if (playback !== run) return;
-    const seconds = run.silentStart === null ? run.audio.currentTime : (now - run.silentStart) / 1000;
-    const text = example.words.filter(([at]) => at <= seconds).map(([, word]) => word).join('');
-    if (transcript.textContent !== text) transcript.textContent = text;
-    if (!reducedMotion.matches) drawWave(seconds);
-    if (run.audio.ended || seconds >= example.duration + .1) {
-      stop('done');
-      statusText.textContent = fullText();
+    const elapsed = (now - run.start) / 1000;
+    const seconds = run.audio.currentTime || elapsed;
+    if (run.audio.ended || seconds >= example.duration || elapsed > example.duration + 2) {
+      stopDemo();
+      get('announcement').textContent = get('words').textContent;
     } else {
+      showText(seconds);
       run.frame = requestAnimationFrame(render);
     }
   }
   run.frame = requestAnimationFrame(render);
-}
-
-playButton.addEventListener('click', () => {
-  if (playback) {
-    stop();
-    statusText.textContent = 'Демо остановлено.';
-  } else start();
 });
 
 const modes = document.querySelectorAll('[data-mode]');
 for (const button of modes) {
   button.addEventListener('click', () => {
-    if (button.dataset.mode === mode) return;
+    if (mode === button.dataset.mode) return;
+    get(mode).hidden = true;
     mode = button.dataset.mode;
-    stop();
+    get(mode).hidden = false;
+    stopDemo();
     for (const option of modes) option.setAttribute('aria-pressed', String(option === button));
-    statusText.textContent = fullText();
+    get('announcement').textContent = get('words').textContent;
   });
 }
 
-for (const button of document.querySelectorAll('[data-install]')) {
-  button.addEventListener('click', () => { stop(); dialog.showModal(); });
-}
-dialog.querySelector('.close').addEventListener('click', () => dialog.close());
-window.addEventListener('pagehide', () => stop());
-drawWave();
-
-document.querySelector('.cta').addEventListener('click', () => {
-  trackDictoGoal('dicto_download_clicked');
+document.querySelector('.install').addEventListener('click', () => {
+  get('install').open = true;
+  trackDictoGoal('dicto_install_opened');
 });
+if (location.hash === '#install') get('install').open = true;
+for (const button of document.querySelectorAll('[data-download]')) {
+  button.addEventListener('click', () => {
+    trackDictoGoal('dicto_download_clicked', { placement: button.dataset.download, race: get('race').dataset.phase });
+  });
+}
+window.addEventListener('pagehide', stopDemo);
+stopDemo();
