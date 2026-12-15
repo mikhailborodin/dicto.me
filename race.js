@@ -2,12 +2,18 @@ const race = get('race');
 const typing = get('typing');
 const target = get('target');
 const phrase = target.textContent;
-const clip = new Audio(examples.dictation.file);
+let clip;
 const voiceMs = examples.dictation.duration * 1000;
 const mascot = get('mascot');
 const home = get('home');
 const voice = get('voice');
-const stillFrame = mascot.querySelector('img').src;
+const poster = mascot.querySelector('img');
+const surface = mascot.querySelector('canvas');
+const brush = surface.getContext('2d');
+const sizeSuffix = matchMedia('(max-width: 760px)').matches ? '-small' : '';
+let sprint;
+let pivot;
+let inView = true;
 let returnTimer;
 const challenge = Number(new URLSearchParams(location.search).get('race'));
 const hasChallenge = Number.isSafeInteger(challenge) && challenge >= 10 && challenge <= 3600000;
@@ -28,7 +34,6 @@ function setPhase(phase) {
 // The Blender rig moves the planted ankle 1.03 units per frame in a 13.98-unit
 // square. Advance by distance while travelling, and by time when running in place.
 const framesPerWidth = 13.98 / 1.03;
-const sheet = mascot.querySelector('img');
 let motionFrame;
 let leg;
 let lastTime = 0;
@@ -36,10 +41,23 @@ let lastX;
 let stride = 0;
 let displayed = -1;
 
+// Keep the first frame visible until the full gait is decoded. The turn is
+// only needed after entering the race and never blocks the first screen.
+function loadFrames(name) {
+  const image = new Image();
+  image.fetchPriority = 'low';
+  image.src = 'assets/' + name + sizeSuffix + '.webp';
+  return image.decode().then(() => image);
+}
+
 function pose(index) {
   if (index === displayed) return;
   displayed = index;
-  sheet.style.transform = 'translate(' + (-20 * (index % 5)) + '%, ' + (-100 * Math.floor(index / 5) / 6) + '%)';
+  const sheet = index >= 20 ? pivot : sprint;
+  const cell = index % 20;
+  const size = surface.width;
+  brush.clearRect(0, 0, size, size);
+  brush.drawImage(sheet, cell % 5 * size, Math.floor(cell / 5) * size, size, size, 0, 0, size, size);
   const planted = index >= 20 || (index % 10 >= 2 && index % 10 <= 6);
   mascot.style.setProperty('--contact', planted ? 1 : .72);
 }
@@ -52,7 +70,7 @@ function placeAt(anchor) {
 }
 
 function runTo(anchor, immediate = false) {
-  if (immediate || reducedMotion.matches) {
+  if (immediate || reducedMotion.matches || !sprint) {
     leg = null;
     placeAt(anchor);
     return;
@@ -67,6 +85,7 @@ function runTo(anchor, immediate = false) {
     target: anchor, exiting, x: lastX, elapsed: 0,
     duration: exiting ? (anchor === voice ? 465 : 340) : 310
   };
+  scheduleFrame();
 }
 
 function advanceStride(frames) {
@@ -116,10 +135,17 @@ function travel(dt) {
   if (leg.exiting) return enterFromEdge(leg.target);
   mascot.style.transform = '';
   lastX = undefined;
-  leg = returning ? {target: home, pivot: true, elapsed: 0, duration: 290} : null;
+  leg = returning && pivot ? {target: home, pivot: true, elapsed: 0, duration: 290} : null;
+}
+
+function scheduleFrame() {
+  if (!motionFrame && sprint && !reducedMotion.matches && (inView || leg)) {
+    motionFrame = requestAnimationFrame(animateMascot);
+  }
 }
 
 function animateMascot(now) {
+  motionFrame = null;
   const dt = Math.min(40, Math.max(0, now - lastTime));
   lastTime = now;
   if (leg) {
@@ -132,16 +158,38 @@ function animateMascot(now) {
   } else {
     advanceStride(dt / 32);
   }
-  motionFrame = requestAnimationFrame(animateMascot);
+  scheduleFrame();
 }
 
-function syncMotion() {
+async function syncMotion() {
   cancelAnimationFrame(motionFrame);
+  motionFrame = null;
   if (leg) placeAt(leg.target);
   leg = null;
-  if (!reducedMotion.matches) motionFrame = requestAnimationFrame(animateMascot);
+  poster.hidden = false;
+  surface.hidden = true;
+  if (reducedMotion.matches || !brush) return;
+  if (!sprint) {
+    await poster.decode().catch(() => {});
+    if (reducedMotion.matches) return;
+    try {
+      sprint = await loadFrames('sprint');
+    } catch {
+      return; // The poster and game still work without animation assets.
+    }
+    surface.width = surface.height = sprint.naturalWidth / 5;
+  }
+  if (reducedMotion.matches) return;
+  pose(0);
+  surface.hidden = false;
+  poster.hidden = true;
+  scheduleFrame();
 }
 
+new IntersectionObserver(([entry]) => {
+  inView = entry.isIntersecting;
+  scheduleFrame();
+}).observe(mascot);
 reducedMotion.addEventListener('change', syncMotion);
 syncMotion();
 
@@ -149,8 +197,10 @@ function resetRace(next = home, immediate = false) {
   clearTimeout(returnTimer);
   runTo(next, immediate);
   cancelAnimationFrame(frame);
-  clip.pause();
-  clip.currentTime = 0;
+  if (clip) {
+    clip.pause();
+    clip.currentTime = 0;
+  }
   voice.getAnimations().forEach(animation => animation.cancel());
   voice.style.left = get('typist').style.left = '0%';
   typing.value = '';
@@ -166,6 +216,10 @@ function resetRace(next = home, immediate = false) {
 
 function prepare() {
   stopDemo();
+  if (!pivot && !reducedMotion.matches) {
+    loadFrames('pivot').then(image => { pivot = image; }).catch(() => {});
+  }
+  clip ??= new Audio(examples.dictation.file);
   resetRace(voice);
   setPhase('ready');
   get('race-title').textContent = 'Напечатайте фразу';
@@ -283,7 +337,7 @@ typing.addEventListener('keydown', event => {
 });
 document.addEventListener('demo-start', () => {
   if (['running', 'ready'].includes(race.dataset.phase)) resetRace();
-  else clip.pause();
+  else clip?.pause();
 });
 window.addEventListener('pagehide', () => resetRace(home, true));
 
@@ -310,7 +364,7 @@ let challengeUrl;
 async function drawCard(ms) {
   // Always export the full stride, regardless of the current animation frame.
   const runner = new Image();
-  runner.src = stillFrame;
+  runner.src = 'assets/stride.webp';
   await Promise.all([runner.decode(), document.fonts.ready]);
   const c = card.getContext('2d');
   const ink = '#100f0e';

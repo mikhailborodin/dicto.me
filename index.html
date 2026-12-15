@@ -18,13 +18,14 @@
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Диктофон в оранжевых кроссовках бежит к финишу. Обгоните голос с Dicto.">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="icon" href="assets/dikto.webp">
+  <link rel="icon" href="assets/icon.webp" sizes="64x64">
+  <link rel="preload" as="image" href="assets/start.webp" fetchpriority="high">
   <link rel="preload" as="font" type="font/woff2" href="assets/inter-tight-cyrillic.woff2" crossorigin>
   <link rel="preload" as="font" type="font/woff2" href="assets/inter-tight-latin.woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=voice-race-1">
+  <link rel="stylesheet" href="style.css?v=voice-race-2">
   <script src="metrika.js" data-counter-id="114143525" defer></script>
   <script src="demo.js?v=voice-race-1" defer></script>
-  <script src="race.js?v=voice-race-1" defer></script>
+  <script src="race.js?v=voice-race-2" defer></script>
 </head>
 <body>
   <svg width="0" height="0" aria-hidden="true" style="position:absolute">
@@ -67,10 +68,10 @@
           <path d="M-21 367q37-10 89-14zM-7 377q27-7 59-8z"/>
         </svg>
         <span id="home">
-          <picture id="mascot">
-            <source media="(prefers-reduced-motion: no-preference)" srcset="assets/run-cycle.webp">
-            <img width="896" height="896" fetchpriority="high" src="assets/stride.webp" alt="">
-          </picture>
+          <span id="mascot" aria-hidden="true">
+            <img width="640" height="640" fetchpriority="high" src="assets/start.webp" alt="">
+            <canvas hidden></canvas>
+          </span>
         </span>
       </a>
     </section>
