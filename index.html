@@ -22,8 +22,9 @@
   <link rel="preload" as="image" href="assets/start.webp" fetchpriority="high">
   <link rel="preload" as="font" type="font/woff2" href="assets/inter-tight-cyrillic.woff2" crossorigin>
   <link rel="preload" as="font" type="font/woff2" href="assets/inter-tight-latin.woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=offline-1">
-  <script src="metrika.js" data-counter-id="114143525" defer></script>
+  <link rel="stylesheet" href="style.css?v=plans2">
+  <link rel="stylesheet" href="plans.css?v=2">
+  <script src="metrika.js?v=2" data-counter-id="114143525" defer></script>
   <script src="demo.js?v=voice-race-1" defer></script>
   <script src="race.js?v=voice-race-2" defer></script>
 </head>
@@ -44,9 +45,10 @@
     <nav aria-label="Основные разделы">
       <a href="#race">Гонка</a>
       <a href="#features">Возможности</a>
+      <a href="pricing.html">Тарифы</a>
       <a href="#faq">Вопросы</a>
     </nav>
-    <a class="cta desktop" data-download="header" href="https://github.com/mikhailborodin/dicto.me/releases/download/v0.3.1/Dicto-0.3.1-arm64.dmg"><svg aria-hidden="true"><use href="#apple"/></svg>Скачать для Mac</a>
+    <a class="cta desktop" data-download="header" href="https://github.com/mikhailborodin/dicto.me/releases/download/v0.3.1/Dicto-0.3.1-arm64.dmg"><svg aria-hidden="true"><use href="#apple"/></svg>Скачать бесплатно</a>
     <button class="cta mobile" data-copy>Ссылка для Mac <svg class="tilt" aria-hidden="true"><use href="#arrow"/></svg></button>
   </header>
   <main>
@@ -57,14 +59,15 @@
           <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round">
             <path d="M3 3l18 18M2 8a16 16 0 0 1 3-2M9.5 4.7A16 16 0 0 1 22 8M5.5 12a10 10 0 0 1 3.8-2M14 9.8a10 10 0 0 1 4.5 2.2M9 16a5 5 0 0 1 5.5-.4M12 20h.01"/>
           </svg>
-          Без интернета. Всё на вашем Mac.
+          Распознавание без интернета.
         </strong>
         <p>Диктуйте сообщения и получайте итоги встреч. Dicto обрабатывает записи локально, без отправки в облако.</p>
         <div class="actions">
-          <a class="cta" data-download="hero" href="https://github.com/mikhailborodin/dicto.me/releases/download/v0.3.1/Dicto-0.3.1-arm64.dmg"><svg aria-hidden="true"><use href="#apple"/></svg>Скачать для Mac</a>
+          <a class="cta" data-download="hero" href="https://github.com/mikhailborodin/dicto.me/releases/download/v0.3.1/Dicto-0.3.1-arm64.dmg"><svg aria-hidden="true"><use href="#apple"/></svg>Скачать бесплатно</a>
           <a class="install" href="#install">Установка <svg class="tilt" aria-hidden="true"><use href="#arrow"/></svg></a>
         </div>
         <small>Apple Silicon · macOS 15+ · от 16 ГБ</small>
+        <a class="plan-link" href="pricing.html">Сравнить Free и Pro ↗</a>
       </div>
       <a class="sprint" href="#race" aria-label="Перейти к гонке с Dicto">
         <svg class="echo" aria-hidden="true" viewBox="0 0 60 44"><use href="#voice-mark"/></svg>
@@ -81,6 +84,10 @@
         </span>
       </a>
     </section>
+    <aside class="consent" id="analytics-choice" aria-label="Настройки аналитики" hidden>
+    <p>Разрешить Яндекс Метрике собирать статистику посещений и кликов с помощью cookie? Можно отказаться и пользоваться сайтом как обычно. <a href="privacy.html#analytics">Условия обработки</a></p>
+    <div><button id="analytics-no">Отказаться</button><button id="analytics-yes">Разрешить</button></div>
+  </aside>
     <section id="race" class="race" aria-labelledby="race-title" data-phase="idle">
       <div class="race-head">
         <svg class="flag" viewBox="0 0 62 60" aria-hidden="true">
@@ -114,7 +121,7 @@
         <div class="actions">
           <button class="cta orange" id="share">Бросить вызов</button>
           <button class="link" id="retry">Ещё раз</button>
-          <a class="cta" data-download="race" href="https://github.com/mikhailborodin/dicto.me/releases/download/v0.3.1/Dicto-0.3.1-arm64.dmg"><svg aria-hidden="true"><use href="#apple"/></svg>Скачать для Mac</a>
+          <a class="cta" data-download="race" href="https://github.com/mikhailborodin/dicto.me/releases/download/v0.3.1/Dicto-0.3.1-arm64.dmg"><svg aria-hidden="true"><use href="#apple"/></svg>Скачать бесплатно</a>
         </div>
       </div>
       <p class="sr" id="race-status" role="status"></p>
@@ -149,12 +156,22 @@
       </div>
       <p class="sr" id="announcement" role="status"></p>
     </section>
+    <section class="teaser wrap" aria-labelledby="plans">
+      <div><p class="kicker">Скоро в Dicto</p><h2 id="plans">Диктовка бесплатно.<br>В Pro — встречи<br><em>без лимита.</em></h2>
+      <p>Попробуйте Pro на 14 дней без карты, когда выйдет новая версия. Записывайте больше трёх встреч в месяц и импортируйте аудио.</p>
+      <a class="cta orange" href="pricing.html">Сравнить тарифы ↗</a></div>
+      <img src="assets/runner.webp" alt="" width="1254" height="1254" loading="lazy">
+    </section>
     <section id="faq" class="wrap" aria-labelledby="questions">
       <h2 id="questions">Вопросы</h2>
       <div>
         <details>
           <summary>Нужен ли интернет для обработки записей?</summary>
           <p>Нет. Подключитесь к интернету, чтобы скачать нужные модели. После этого можно отключить Wi-Fi. Dicto распознаёт речь, расшифровывает встречи и составляет итоги прямо на вашем Mac. Если вы вставите текст в чат или облачный документ, это приложение может синхронизировать его через интернет.</p>
+        </details>
+        <details>
+          <summary>Сколько стоит Dicto?</summary>
+          <p>Сейчас Dicto 0.3.1 можно скачать бесплатно. В следующей версии появится Pro за 3 990 ₽ разовым платежом на два Mac. Диктовка останется бесплатной. <a href="pricing.html">Сравнить тарифы</a></p>
         </details>
         <details>
           <summary>Какой Mac подойдёт?</summary>
@@ -183,8 +200,15 @@
   <footer>
     <div class="wrap">
       <h2>Дайте клавиатуре<br>передышку.</h2>
-      <a class="cta orange" data-download="footer" href="https://github.com/mikhailborodin/dicto.me/releases/download/v0.3.1/Dicto-0.3.1-arm64.dmg"><svg aria-hidden="true"><use href="#apple"/></svg>Скачать для Mac</a>
+      <a class="cta orange" data-download="footer" href="https://github.com/mikhailborodin/dicto.me/releases/download/v0.3.1/Dicto-0.3.1-arm64.dmg"><svg aria-hidden="true"><use href="#apple"/></svg>Скачать бесплатно</a>
     </div>
+    <div class="legal-links wrap">
+      <a href="pricing.html">Тарифы</a><a href="offer.html">Оферта</a><a href="license.html">Лицензия</a>
+      <a href="privacy.html">Конфиденциальность</a><a href="refunds.html">Возвраты</a>
+      <a href="mailto:mikhail@dicto.me">mikhail@dicto.me</a>
+    </div>
+    <div class="owner wrap">ИП Бородин Михаил Сергеевич · ИНН 165918360423 · ОГРНИП 313169028300020</div>
+    <button class="privacy-choice" id="analytics-settings">Настройки аналитики</button>
   </footer>
   <div id="notice" role="status"></div>
   <dialog id="challenge" aria-labelledby="share-title">
