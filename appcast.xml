@@ -4,17 +4,17 @@ IMPORTANT: This file was signed by Sparkle. Any modifications to this file requi
   <channel>
     <title>Dicto</title>
     <item>
-      <title>Dicto 0.5.1</title>
-      <sparkle:version>18</sparkle:version>
-      <sparkle:shortVersionString>0.5.1</sparkle:shortVersionString>
+      <title>Dicto 0.5.2</title>
+      <sparkle:version>19</sparkle:version>
+      <sparkle:shortVersionString>0.5.2</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
-      <enclosure url="https://github.com/mikhailborodin/dicto.me/releases/download/v0.5.1/Dicto-0.5.1-arm64.dmg" type="application/octet-stream" length="7806486" sparkle:edSignature="i+FWWyoJbtLarjKw/FMw9zu7bZRElCZIXYcpgKWgYDID/fyatY4ZWm6Zu7saVAkvDRk/fgED0wWbLMIoZ0W+CQ=="></enclosure>
+      <enclosure url="https://github.com/mikhailborodin/dicto.me/releases/download/v0.5.2/Dicto-0.5.2-arm64.dmg" type="application/octet-stream" length="7808138" sparkle:edSignature="5YsUKJ/2s7tTdcnDWDQg5TUP0MtSJ1RE4o/pnTV1/SFKJuYqoiZDUzjvPPe43ZyZFjzq1Q6V6imtXLYJxTwlCw=="></enclosure>
       <sparkle:deltas>
-        <enclosure url="https://github.com/mikhailborodin/dicto.me/releases/download/v0.5.1/Dicto-0.5.1-arm64-from-17.delta" type="application/octet-stream" length="198474" sparkle:edSignature="KAl8TEZPJbJlZZF5BP791NgzpsnqXGA/7FKX3DvNjwPUdbPa6T2L9LZDm75CMwm3JAEqSlYnZjDQsrS8QPLfCA==" sparkle:deltaFrom="17"></enclosure>
+        <enclosure url="https://github.com/mikhailborodin/dicto.me/releases/download/v0.5.2/Dicto-0.5.2-arm64-from-18.delta" type="application/octet-stream" length="157622" sparkle:edSignature="xpAjrAHUdqOlMZhCf/00bh39keX8Nu3aEI3F5OtWlWeAOoOglykjtxQQotxAxAA8b4X6/KUP8dsq49f01aNfAg==" sparkle:deltaFrom="18"></enclosure>
       </sparkle:deltas>
     </item>
   </channel>
 </rss><!-- sparkle-signatures:
-edSignature: Rw2VreW0GwFPc8lav2ff9M6/ORLN5LWw3mm1S3mbQnOO6t00vFiMmpCE9Aafz8ZmRhq76T+bjA0JG7S7+xS3Dg==
+edSignature: dTK2Ca1SfMFcRZacAZ7XJPR4vDrhn4JWEAHUkLnSmLQ1hnj93YM2Quz67UpX15Lse/DAf4j93zlDUO/ARTo/CQ==
 length: 1329
 -->
