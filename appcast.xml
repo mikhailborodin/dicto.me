@@ -4,17 +4,18 @@ IMPORTANT: This file was signed by Sparkle. Any modifications to this file requi
   <channel>
     <title>Dicto</title>
     <item>
-      <title>Dicto 0.5.2</title>
-      <sparkle:version>19</sparkle:version>
-      <sparkle:shortVersionString>0.5.2</sparkle:shortVersionString>
+      <title>Dicto 0.5.3</title>
+      <sparkle:version>20</sparkle:version>
+      <sparkle:shortVersionString>0.5.3</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
-      <enclosure url="https://github.com/mikhailborodin/dicto.me/releases/download/v0.5.2/Dicto-0.5.2-arm64.dmg" type="application/octet-stream" length="7808138" sparkle:edSignature="5YsUKJ/2s7tTdcnDWDQg5TUP0MtSJ1RE4o/pnTV1/SFKJuYqoiZDUzjvPPe43ZyZFjzq1Q6V6imtXLYJxTwlCw=="></enclosure>
+      <enclosure url="https://github.com/mikhailborodin/dicto.me/releases/download/v0.5.3/Dicto-0.5.3-arm64.dmg" type="application/octet-stream" length="7813340" sparkle:edSignature="Iki2Iii/O+yS6X3zvYIDuissgg+sfTD5V9BNO5aQuQgXqJ7WxZ6GBtgsb4GWa93i/fYrzEGtD3e2SPAMriiBBA=="></enclosure>
       <sparkle:deltas>
-        <enclosure url="https://github.com/mikhailborodin/dicto.me/releases/download/v0.5.2/Dicto-0.5.2-arm64-from-18.delta" type="application/octet-stream" length="157622" sparkle:edSignature="xpAjrAHUdqOlMZhCf/00bh39keX8Nu3aEI3F5OtWlWeAOoOglykjtxQQotxAxAA8b4X6/KUP8dsq49f01aNfAg==" sparkle:deltaFrom="18"></enclosure>
+        <enclosure url="https://github.com/mikhailborodin/dicto.me/releases/download/v0.5.3/Dicto-0.5.3-arm64-from-18.delta" type="application/octet-stream" length="202718" sparkle:edSignature="ILUXgiu2HBCU54gUlQtKCySBl0fx0XoOz1xnT86EUOAB/wsxGaUyvX+yup1P/RlQxangNMVR2eW7tYjTUw75Cg==" sparkle:deltaFrom="18"></enclosure>
+        <enclosure url="https://github.com/mikhailborodin/dicto.me/releases/download/v0.5.3/Dicto-0.5.3-arm64-from-19.delta" type="application/octet-stream" length="155814" sparkle:edSignature="Y6dRQw9bwnlxn4yp+Pnb9Y8kR9vkHBeURdWvRMAD2/Ll+A16KPBAUFT6ueSvl8nGA8vzbInbjNapJBAejtOJDQ==" sparkle:deltaFrom="19"></enclosure>
       </sparkle:deltas>
     </item>
   </channel>
 </rss><!-- sparkle-signatures:
-edSignature: dTK2Ca1SfMFcRZacAZ7XJPR4vDrhn4JWEAHUkLnSmLQ1hnj93YM2Quz67UpX15Lse/DAf4j93zlDUO/ARTo/CQ==
-length: 1329
+edSignature: mDUfU1K1skYZnMJXT6d0uhJr4J7H/I1ymCZs4Ssyerxilmxpiv5Sy+u27JFrFXhnZ5vaFoFaCzrlPWbwYu49Dw==
+length: 1649
 -->
