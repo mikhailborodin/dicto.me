@@ -4,18 +4,18 @@ IMPORTANT: This file was signed by Sparkle. Any modifications to this file requi
   <channel>
     <title>Dicto</title>
     <item>
-      <title>Dicto 0.5.4</title>
-      <sparkle:version>21</sparkle:version>
-      <sparkle:shortVersionString>0.5.4</sparkle:shortVersionString>
+      <title>Dicto 0.5.5</title>
+      <sparkle:version>22</sparkle:version>
+      <sparkle:shortVersionString>0.5.5</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
-      <enclosure url="https://github.com/mikhailborodin/dicto.me/releases/download/v0.5.4/Dicto-0.5.4-arm64.dmg" type="application/octet-stream" length="7813988" sparkle:edSignature="swQa9NhGKahWG35pJazelG4SucVhlKR6hJJUS1wNNY3aHtwjRttzrH8VVJepvQiQx5N+br2GbApuRoTCmvL1DQ=="></enclosure>
+      <enclosure url="https://github.com/mikhailborodin/dicto.me/releases/download/v0.5.5/Dicto-0.5.5-arm64.dmg" type="application/octet-stream" length="7823241" sparkle:edSignature="9J4a4MFoODwro8/r7ExYXA6vXBFcszsmgCtgsOGBv7zedU1wAhkdUu6PWrfT92wj9vnrDo1+cybeMOM77DpqCg=="></enclosure>
       <sparkle:deltas>
-        <enclosure url="https://github.com/mikhailborodin/dicto.me/releases/download/v0.5.4/Dicto-0.5.4-arm64-from-19.delta" type="application/octet-stream" length="156874" sparkle:edSignature="yDp9flk+/o4lSv/OlUASwvCgoSPhbH81oDem3I3qYk+0DBK+C/Sskc4pXwuo64L28YXychQncH2XBEC+xcH2Ag==" sparkle:deltaFrom="19"></enclosure>
-        <enclosure url="https://github.com/mikhailborodin/dicto.me/releases/download/v0.5.4/Dicto-0.5.4-arm64-from-20.delta" type="application/octet-stream" length="14798" sparkle:edSignature="8cencG680u3gpGhmjdxOU1/g9tPCmamaibPewhEnYusmrvZD+MZTfQvSfFJSCQqek2N35XMMJiAA5lZl6ZXlDw==" sparkle:deltaFrom="20"></enclosure>
+        <enclosure url="https://github.com/mikhailborodin/dicto.me/releases/download/v0.5.5/Dicto-0.5.5-arm64-from-20.delta" type="application/octet-stream" length="217330" sparkle:edSignature="cfBJnOPUXGERV5rpodFv2BVduxdAKqlyqEsOMVb5KpTyqpLxG1jI/76njVgwrDyMf4RU9NiIFRPTNYLlAWciAg==" sparkle:deltaFrom="20"></enclosure>
+        <enclosure url="https://github.com/mikhailborodin/dicto.me/releases/download/v0.5.5/Dicto-0.5.5-arm64-from-21.delta" type="application/octet-stream" length="216250" sparkle:edSignature="FIj5+xQh1grjeJkddcV3T+Q6Tv/HJGoo7FcYqBJXIP8j4QP+VffCOwfuZRXK5H9xt/nwYwzwyIOsMUV2HguoAg==" sparkle:deltaFrom="21"></enclosure>
       </sparkle:deltas>
     </item>
   </channel>
 </rss><!-- sparkle-signatures:
-edSignature: H9n7/p1iaXi08UekafHJ+J4paDlq3GTycKFPygNt4gWJtoIPz0VFof+BNgCB9duiSOpo6gCKSM/Nxt/dMiUKAg==
-length: 1648
+edSignature: AC4TMCijjAT8k+NjaNqVTeDU3YY1LLpmcm/Gi9XBS4DkRI5r8qdYPMWFG4fjo3z54M9hUlhJEHdgRFBzeTt3BA==
+length: 1649
 -->
