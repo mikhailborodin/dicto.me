@@ -1,11 +1,12 @@
 const dictoCounterId = Number(document.currentScript.dataset.counterId);
 const analyticsSettings = document.getElementById('analytics-settings');
 const metrikaToggle = document.getElementById('metrika-toggle');
-const promoToggle = document.getElementById('promo-toggle');
-const consentKey = 'dicto-analytics-v1';
+const posthogToggle = document.getElementById('posthog-toggle');
+const consentKey = 'dicto-metrika-v1';
 let analyticsEnabled = false;
 const promoKey = 'dicto-privacyblur-v1';
-const promoConsentKey = 'dicto-privacyblur-consent-v1';
+const posthogKey = 'dicto-posthog-v1';
+const tabKey = 'dicto-tab-v1';
 const query = new URLSearchParams(location.search);
 const clickId = query.get('click_id');
 const placement = query.get('utm_campaign');
@@ -14,23 +15,32 @@ const fromPrivacyBlur = query.get('utm_source') === 'privacyblur' &&
   ['welcome_page', 'uninstall_page'].includes(placement) &&
   /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(clickId);
 let promo = fromPrivacyBlur ? { click_id: clickId, placement } : null;
-let promoConsent = false;
-try {
-  promoConsent = localStorage.getItem(promoConsentKey) === 'yes';
-  if (query.has('utm_source')) sessionStorage.removeItem(promoKey);
-  if (!promo && promoConsent) promo = JSON.parse(sessionStorage.getItem(promoKey));
-} catch {}
-function reportPromoDownload() {
-  if (location.hostname !== 'dicto.me' || !promoConsent || !promo) return;
+let tabId;
+function sendPostHog(payload) {
+  if (!posthogToggle.checked || location.hostname !== 'dicto.me') return;
   try {
-    const body = JSON.stringify({ event: 'cross_promo_download_clicked',
-      click_id: promo.click_id, placement: promo.placement });
     fetch('https://rqwssmxjpphxngrncjfb.supabase.co/functions/v1/web-telemetry', {
       method: 'POST', credentials: 'omit', referrerPolicy: 'no-referrer',
-      keepalive: true, headers: { 'Content-Type': 'text/plain' }, body
+      keepalive: true, headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(payload)
     }).catch(() => {});
   } catch {}
 }
+
+function startPostHog() {
+  if (location.hostname !== 'dicto.me') return;
+  try {
+    tabId = sessionStorage.getItem(tabKey);
+    if (query.has('utm_source')) sessionStorage.removeItem(promoKey);
+    else if (!promo) promo = JSON.parse(sessionStorage.getItem(promoKey));
+  } catch {}
+  tabId ||= crypto.randomUUID();
+  try {
+    sessionStorage.setItem(tabKey, tabId);
+    if (promo) sessionStorage.setItem(promoKey, JSON.stringify(promo));
+  } catch {}
+  sendPostHog({ event: '$pageview', tab_id: tabId });
+}
+
 function startAnalytics() {
   if (analyticsEnabled || location.hostname !== 'dicto.me' || !Number.isSafeInteger(dictoCounterId) || dictoCounterId <= 0) return;
   // Metrika uses the current location as the referrer for goal requests.
@@ -55,21 +65,28 @@ function startAnalytics() {
   });
 }
 function trackDictoGoal(goal, params) {
-  if (goal === 'dicto_download_clicked') reportPromoDownload();
+  if (posthogToggle.checked) {
+    sendPostHog({ ...params, event: goal, tab_id: tabId });
+    if (goal === 'dicto_download_clicked' && promo) {
+      sendPostHog({ event: 'cross_promo_download_clicked',
+        click_id: promo.click_id, placement: promo.placement });
+    }
+  }
   if (analyticsEnabled) window.ym?.(dictoCounterId, 'reachGoal', goal, params);
 }
 
-function setPromo(enabled) {
-  promoConsent = enabled;
-  try {
-    localStorage.setItem(promoConsentKey, enabled ? 'yes' : 'no');
-    if (!enabled) sessionStorage.removeItem(promoKey);
-    else if (promo) sessionStorage.setItem(promoKey, JSON.stringify(promo));
-  } catch {}
-}
-
-let preference;
-try { preference = localStorage.getItem(consentKey); } catch {}
+let preference, posthogPreference;
+try {
+  const legacy = localStorage.getItem('dicto-analytics-v1');
+  preference = localStorage.getItem(consentKey) ?? legacy;
+  posthogPreference = localStorage.getItem(posthogKey);
+  // Keep previous refusals when migrating the former promotion-only setting.
+  if (!posthogPreference && (legacy === 'no' ||
+      localStorage.getItem('dicto-privacyblur-consent-v1') === 'no')) {
+    posthogPreference = 'no';
+    localStorage.setItem(posthogKey, 'no');
+  }
+} catch {}
 // Respect existing opt-outs. The default must never be saved as consent.
 const privacySignal = navigator.globalPrivacyControl === true || navigator.doNotTrack === '1';
 metrikaToggle.checked = preference !== 'no' && !privacySignal;
@@ -87,15 +104,21 @@ metrikaToggle.onchange = () => {
   }
 };
 
-// Cross-promotion is opt-in and never follows the Metrika default.
-promoToggle.parentElement.hidden = !promo && !promoConsent;
-promoToggle.disabled = privacySignal;
-if (privacySignal) promoConsent = false;
-promoToggle.checked = promoConsent;
-if (promo && promoConsent) {
-  try { sessionStorage.setItem(promoKey, JSON.stringify(promo)); } catch {}
-}
-promoToggle.onchange = () => setPromo(promoToggle.checked);
+posthogToggle.checked = posthogPreference !== 'no' && !privacySignal;
+posthogToggle.disabled = privacySignal;
+if (posthogToggle.checked) startPostHog();
+posthogToggle.onchange = () => {
+  try { localStorage.setItem(posthogKey, posthogToggle.checked ? 'yes' : 'no'); } catch {}
+  if (posthogToggle.checked) startPostHog();
+  else {
+    tabId = null;
+    promo = null;
+    try {
+      sessionStorage.removeItem(tabKey);
+      sessionStorage.removeItem(promoKey);
+    } catch {}
+  }
+};
 
 function openSettings() {
   if (location.hash !== '#analytics-settings') return;
