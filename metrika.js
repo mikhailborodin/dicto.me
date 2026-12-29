@@ -1,5 +1,7 @@
 const dictoCounterId = Number(document.currentScript.dataset.counterId);
-const analyticsChoice = document.getElementById('analytics-choice');
+const analyticsSettings = document.getElementById('analytics-settings');
+const metrikaToggle = document.getElementById('metrika-toggle');
+const promoToggle = document.getElementById('promo-toggle');
 const consentKey = 'dicto-analytics-v1';
 let analyticsEnabled = false;
 const promoKey = 'dicto-privacyblur-v1';
@@ -19,7 +21,7 @@ try {
   if (!promo && promoConsent) promo = JSON.parse(sessionStorage.getItem(promoKey));
 } catch {}
 function reportPromoDownload() {
-  if (!analyticsEnabled || !promoConsent || !promo) return;
+  if (location.hostname !== 'dicto.me' || !promoConsent || !promo) return;
   try {
     const body = JSON.stringify({ event: 'cross_promo_download_clicked',
       click_id: promo.click_id, placement: promo.placement });
@@ -31,10 +33,14 @@ function reportPromoDownload() {
 }
 function startAnalytics() {
   if (analyticsEnabled || location.hostname !== 'dicto.me' || !Number.isSafeInteger(dictoCounterId) || dictoCounterId <= 0) return;
-  analyticsEnabled = true;
-  if (promo && promoConsent) {
-    try { sessionStorage.setItem(promoKey, JSON.stringify(promo)); } catch {}
+  // Metrika uses the current location as the referrer for goal requests.
+  // Keep the cross-promotion identifier out of this separate analytics flow.
+  const url = new URL(location.href);
+  if (url.searchParams.has('click_id')) {
+    url.searchParams.delete('click_id');
+    history.replaceState(history.state, '', url);
   }
+  analyticsEnabled = true;
   window.ym = window.ym || function () {
     (window.ym.a ||= []).push(arguments);
   };
@@ -52,31 +58,49 @@ function trackDictoGoal(goal, params) {
   if (goal === 'dicto_download_clicked') reportPromoDownload();
   if (analyticsEnabled) window.ym?.(dictoCounterId, 'reachGoal', goal, params);
 }
-function consent(value) {
-  promoConsent = value === 'yes';
+
+function setPromo(enabled) {
+  promoConsent = enabled;
   try {
-    localStorage.setItem(promoConsentKey, value);
-    if (!promoConsent) sessionStorage.removeItem(promoKey);
+    localStorage.setItem(promoConsentKey, enabled ? 'yes' : 'no');
+    if (!enabled) sessionStorage.removeItem(promoKey);
+    else if (promo) sessionStorage.setItem(promoKey, JSON.stringify(promo));
   } catch {}
-  try { localStorage.setItem(consentKey, value); } catch {}
-  analyticsChoice.hidden = true;
-  if (value === 'yes') startAnalytics();
+}
+
+let preference;
+try { preference = localStorage.getItem(consentKey); } catch {}
+// Respect existing opt-outs. The default must never be saved as consent.
+const privacySignal = navigator.globalPrivacyControl === true || navigator.doNotTrack === '1';
+metrikaToggle.checked = preference !== 'no' && !privacySignal;
+metrikaToggle.disabled = privacySignal;
+document.getElementById('browser-privacy').hidden = !privacySignal;
+if (metrikaToggle.checked) startAnalytics();
+
+metrikaToggle.onchange = () => {
+  const enabled = metrikaToggle.checked;
+  try { localStorage.setItem(consentKey, enabled ? 'yes' : 'no'); } catch {}
+  if (enabled) startAnalytics();
   else if (analyticsEnabled) {
     analyticsEnabled = false;
     window.ym?.(dictoCounterId, 'destruct');
-    location.reload();
   }
-}
-let preference;
-try { preference = localStorage.getItem(consentKey); } catch {}
-if (fromPrivacyBlur && preference === 'yes' && !promoConsent) preference = null;
-if (preference === 'yes') startAnalytics();
-document.getElementById('analytics-no').onclick = () => consent('no');
-document.getElementById('analytics-yes').onclick = () => consent('yes');
-document.getElementById('analytics-settings').onclick = () => {
-  analyticsChoice.hidden = false;
-  analyticsChoice.scrollIntoView({block: 'center', behavior: 'instant'});
-  document.getElementById('analytics-no').focus({preventScroll: true});
 };
-if (!preference) analyticsChoice.hidden = false;
-if (location.hash === '#analytics-settings') document.getElementById('analytics-settings').click();
+
+// Cross-promotion is opt-in and never follows the Metrika default.
+promoToggle.parentElement.hidden = !promo && !promoConsent;
+promoToggle.disabled = privacySignal;
+if (privacySignal) promoConsent = false;
+promoToggle.checked = promoConsent;
+if (promo && promoConsent) {
+  try { sessionStorage.setItem(promoKey, JSON.stringify(promo)); } catch {}
+}
+promoToggle.onchange = () => setPromo(promoToggle.checked);
+
+function openSettings() {
+  if (location.hash !== '#analytics-settings') return;
+  analyticsSettings.open = true;
+  analyticsSettings.scrollIntoView({block: 'center', behavior: 'instant'});
+}
+window.addEventListener('hashchange', openSettings);
+openSettings();
