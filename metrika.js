@@ -15,9 +15,31 @@ const fromPrivacyBlur = query.get('utm_source') === 'privacyblur' &&
   ['welcome_page', 'uninstall_page'].includes(placement) &&
   /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(clickId);
 let promo = fromPrivacyBlur ? { click_id: clickId, placement } : null;
-let tabId;
+const sourceKey = 'dicto-source-v1';
+let tabId, source;
+
+function landingSource() {
+  const tag = query.get('utm_source')?.trim().toLowerCase();
+  let host = '';
+  try { host = new URL(document.referrer).hostname; } catch {}
+  const partners = [
+    ['djangolabs.ru', 'djangolabs'], ['calendlab.ru', 'calendlab_ru'],
+    ['calendlab.com', 'calendlab_com'], ['privacyblur.co', 'privacyblur']
+  ];
+  for (const [domain, label] of partners) {
+    if (tag ? (tag === domain || tag === label) : (host === domain || host.endsWith('.' + domain))) {
+      if (label === 'privacyblur' && ['welcome_page', 'uninstall_page'].includes(placement)) {
+        return 'privacyblur_' + placement.split('_')[0];
+      }
+      return label;
+    }
+  }
+  return tag || (host && host !== location.hostname) ? 'other' : 'unknown';
+}
+
 function sendPostHog(payload) {
   if (!posthogToggle.checked || location.hostname !== 'dicto.me') return;
+  if (payload.tab_id) payload.dicto_source = source;
   try {
     fetch('https://rqwssmxjpphxngrncjfb.supabase.co/functions/v1/web-telemetry', {
       method: 'POST', credentials: 'omit', referrerPolicy: 'no-referrer',
@@ -28,14 +50,24 @@ function sendPostHog(payload) {
 
 function startPostHog() {
   if (location.hostname !== 'dicto.me') return;
+  source = landingSource();
   try {
     tabId = sessionStorage.getItem(tabKey);
-    if (query.has('utm_source')) sessionStorage.removeItem(promoKey);
-    else if (!promo) promo = JSON.parse(sessionStorage.getItem(promoKey));
+    const previous = sessionStorage.getItem(sourceKey);
+    const reload = performance.getEntriesByType('navigation')[0]?.type === 'reload';
+    const internal = document.referrer.startsWith(location.origin + '/');
+    if (previous && (reload || (internal && !query.has('utm_source')))) {
+      source = previous;
+      if (!promo) promo = JSON.parse(sessionStorage.getItem(promoKey));
+    } else {
+      if (previous && previous !== source) tabId = null;
+      sessionStorage.removeItem(promoKey);
+    }
   } catch {}
   tabId ||= crypto.randomUUID();
   try {
     sessionStorage.setItem(tabKey, tabId);
+    sessionStorage.setItem(sourceKey, source);
     if (promo) sessionStorage.setItem(promoKey, JSON.stringify(promo));
   } catch {}
   sendPostHog({ event: '$pageview', tab_id: tabId });
@@ -115,6 +147,7 @@ posthogToggle.onchange = () => {
     promo = null;
     try {
       sessionStorage.removeItem(tabKey);
+      sessionStorage.removeItem(sourceKey);
       sessionStorage.removeItem(promoKey);
     } catch {}
   }
